@@ -38,7 +38,9 @@ const MONGO_DB_NAME = process.env.MONGO_DB_NAME || "studiospace";
 
 const BETTER_AUTH_URL = (
   process.env.BETTER_AUTH_URL || "http://localhost:3000"
-).replace(/\/+$/, "");
+)
+  .trim()
+  .replace(/\/+$/, "");
 
 if (
   IS_PRODUCTION &&

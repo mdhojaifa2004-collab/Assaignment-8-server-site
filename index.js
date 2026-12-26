@@ -18,17 +18,19 @@ function parsePort(value) {
 
 const NODE_ENV = process.env.NODE_ENV || "development";
 const IS_PRODUCTION = NODE_ENV === "production";
+const IS_VERCEL = Boolean(process.env.VERCEL);
 
-const PORT = parsePort(process.env.PORT) || 8000;
+const PORT = parsePort(process.env.PORT) || 5000;
 
 // The old StudioSpace frontend still calls port 8000. In development we can
-// keep that working without touching either frontend. Set LEGACY_PORT=off to
-// disable the second listener.
-const legacyPortSetting = process.env.LEGACY_PORT;
+// keep that working via a second listener; in production it is always disabled.
+const legacyPortSetting = (process.env.LEGACY_PORT || "").trim().toLowerCase();
 const LEGACY_PORT =
-  legacyPortSetting === "off" || legacyPortSetting === "false"
+  IS_PRODUCTION ||
+  legacyPortSetting === "off" ||
+  legacyPortSetting === "false"
     ? null
-    : parsePort(legacyPortSetting) ?? (IS_PRODUCTION ? null : 8000);
+    : parsePort(legacyPortSetting) ?? 8000;
 
 const MONGO_URI =
   process.env.MONGO_DB_SERVER || process.env.MONGODB_URI;
@@ -1657,16 +1659,21 @@ process.on("uncaughtException", (error) => {
   void shutdown("uncaughtException");
 });
 
-servers.push(startListener(PORT, "API server", true));
+if (IS_VERCEL) {
+  // Vercel invokes the exported Express app directly as a serverless handler.
+  console.log("▲ Vercel serverless mode: using exported Express handler");
+} else {
+  servers.push(startListener(PORT, "API server", true));
 
-if (LEGACY_PORT && LEGACY_PORT !== PORT) {
-  servers.push(
-    startListener(
-      LEGACY_PORT,
-      "Legacy compatibility server",
-      false,
-    ),
-  );
+  if (LEGACY_PORT && LEGACY_PORT !== PORT) {
+    servers.push(
+      startListener(
+        LEGACY_PORT,
+        "Legacy compatibility server",
+        false,
+      ),
+    );
+  }
 }
 
 console.log(`🔐 Better Auth URL: ${BETTER_AUTH_URL}`);

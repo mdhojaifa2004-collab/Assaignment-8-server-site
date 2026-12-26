@@ -45,7 +45,7 @@ Never commit `.env`. It is already listed in `.gitignore`.
 
 - `5000` is the primary API used by `studiospace-client` (`NEXT_PUBLIC_API_URL=http://localhost:5000`).
 - In development the same app also listens on `8000` so the older StudioSpace frontend (which hardcodes port 8000) keeps working.
-- Deployment platforms set `PORT` automatically; the legacy listener is disabled in production unless `LEGACY_PORT` is explicitly set.
+- Deployment platforms set `PORT` automatically; the legacy listener only runs in local development and is always disabled in production. On Vercel, the exported Express app is used directly as a serverless handler and no port listeners are started.
 
 ## Authentication flow
 
